@@ -89,12 +89,105 @@ export const createIssue = async (req, res) => {
 // Retrieve all issues
 export const getIssues = async (req, res) => {
     try {
-        const issues = await Issue.find().sort({
+        const {
+            search,
+            status,
+            priority,
+            category,
+            project
+        } = req.query;
+
+        const filter = {};
+
+        const validStatuses = [
+            "Open", "In Progress", "Resolved"
+        ];
+
+        const validPriorities = [
+            "Low", "Medium", "High", "Critical"
+        ];
+
+        const validCategories = [
+            "Bug", "Feature", "Improvement", "Task"
+        ];
+
+        // Filter by status
+        if (status !== undefined) {
+            if (!validStatuses.includes(status)) {
+                return sendError(res, 400, "Invalid status");
+            }
+
+            filter.status = status;
+        }
+
+        // Filter by priority
+        if (priority !== undefined) {
+            if (!validPriorities.includes(priority)) {
+                return sendError(res, 400, "Invalid priority");
+            }
+
+            filter.priority = priority;
+        }
+
+        // Filter by category
+        if (category !== undefined) {
+            if (!validCategories.includes(category)) {
+                return sendError(res, 400, "Invalid category");
+            }
+
+            filter.category = category;
+        }
+
+        // Filter by project
+        if (project !== undefined) {
+            if (typeof project !== "string") {
+                return sendError(res, 400, "Invalid project");
+            }
+
+            filter.project = project.trim();
+        }
+
+        // Search by title and description
+        if (search !== undefined) {
+            if (
+                typeof search !== "string" ||
+                search.length > 100
+            ) {
+                return sendError(res, 400, "Invalid search");
+            }
+
+            const keyword = search.trim();
+
+            if (keyword) {
+                const escapedKeyword = keyword.replace(
+                    /[.*+?^${}()|[\]\\]/g,
+                    "\\$&"
+                );
+
+                filter.$or = [
+                    {
+                        title: {
+                            $regex: escapedKeyword,
+                            $options: "i"
+                        }
+                    },
+                    {
+                        description: {
+                            $regex: escapedKeyword,
+                            $options: "i"
+                        }
+                    }
+                ];
+            }
+        }
+
+        const issues = await Issue.find(filter).sort({
             createdAt: -1
         });
 
         return res.status(200).json({
             success: true,
+            count: issues.length,
             data: issues
         });
 
@@ -102,7 +195,6 @@ export const getIssues = async (req, res) => {
         return handleIssueError(res, error);
     }
 };
-
 // GET /api/issues/:id
 // Retrieve a single issue
 export const getIssueById = async (req, res) => {
