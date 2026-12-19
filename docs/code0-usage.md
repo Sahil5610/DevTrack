@@ -78,3 +78,36 @@ development issues with appropriate validation.
 Successfully validated the Issue schema against
 invalid and valid input data. All tested validation
 rules and default values behaved as expected.
+
+
+
+
+## Activity 3: CRUD API Development and Testing
+
+### Objective
+Implement REST APIs for creating, retrieving,
+updating and deleting development issues.
+
+### Code0 Assistance
+- Generated an implementation plan for CRUD APIs.
+- Implemented controllers and registered API routes.
+- Added MongoDB ObjectId validation.
+- Implemented field allowlisting for updates.
+- Added reusable error handling functions.
+- Performed a security review of update operations.
+- Prepared manual API test cases.
+
+### Independent Verification
+- Tested CRUD endpoints using Postman.
+- Verified successful database operations.
+- Tested invalid priority and MongoDB IDs.
+- Confirmed deleted issues were no longer available.
+- Identified and corrected request body handling
+  and controller export issues.
+
+### Final Outcome
+Implemented functional CRUD APIs with input
+validation and appropriate HTTP status codes.
+
+Exported the Postman collection for reproducible
+API testing.
