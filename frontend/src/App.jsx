@@ -1,21 +1,17 @@
-function App() {
-    return (
-        <div className="min-h-screen bg-slate-950 flex items-center justify-center">
-            <div className="text-center">
-                <h1 className="text-5xl font-bold text-white">
-                    DevTrack
-                </h1>
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import MainLayout from './layouts/MainLayout'
+import Dashboard from './pages/Dashboard'
+import Issues from './pages/Issues'
+import KanbanBoard from './pages/KanbanBoard'
 
-                <p className="mt-4 text-slate-400">
-                    Developer Issue Management System
-                </p>
-
-                <p className="mt-6 text-emerald-400">
-                    Frontend setup successful
-                </p>
-            </div>
-        </div>
-    );
+export default function App() {
+  return <BrowserRouter>
+    <Routes>
+      <Route element={<MainLayout />}>
+        <Route index element={<Dashboard />} />
+        <Route path="issues" element={<Issues />} />
+        <Route path="board" element={<KanbanBoard />} />
+      </Route>
+    </Routes>
+  </BrowserRouter>
 }
-
-export default App;

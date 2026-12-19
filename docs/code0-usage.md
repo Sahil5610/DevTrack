@@ -111,3 +111,40 @@ validation and appropriate HTTP status codes.
 
 Exported the Postman collection for reproducible
 API testing.
+
+
+## Activity 4: React Dashboard Development
+
+### Objective
+
+Develop a responsive dashboard and reusable frontend
+components connected to the DevTrack backend.
+
+### Code0 Assistance
+
+- Inspected existing React, Tailwind and API service files.
+- Prepared a structured frontend implementation plan.
+- Created reusable layout and navigation components.
+- Implemented statistics cards and Recharts visualizations.
+- Integrated statistics and recent issues APIs.
+- Added loading, empty, error and retry states.
+- Configured React Router navigation.
+
+### Challenges Encountered
+
+PowerShell blocked npm.ps1 during build verification.
+The build was subsequently executed using Command
+Prompt without changing the system execution policy.
+
+### Independent Verification
+
+- Production build passed.
+- Lint passed without warnings.
+- Manual browser and live API verification:
+  [Record actual results after testing.]
+
+### Final Outcome
+
+Implemented the responsive dashboard and reusable
+frontend architecture. Production compilation and
+lint checks completed successfully.
