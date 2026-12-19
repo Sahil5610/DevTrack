@@ -3,6 +3,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import issueRoutes from "./routes/issueRoutes.js";
+import statsRoutes from "./routes/statsRoutes.js";
 
 // Load environment variables
 dotenv.config();
@@ -31,6 +32,7 @@ app.get("/api/health", (req, res) => {
 
 // Issue routes
 app.use("/api/issues", issueRoutes);
+app.use("/api/stats", statsRoutes);
 
 // Handle undefined routes
 app.use((req, res) => {
