@@ -1,13 +1,14 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { Eye, Pencil, Trash2 } from "lucide-react";
 
 import StatusBadge from "./StatusBadge";
 import PriorityBadge from "./PriorityBadge";
 
-function IssueTable({ issues, onEdit, onDelete }) {
+function IssueTable({ issues, onEdit, onDelete, onView }) {
 
     if (issues.length === 0) {
         return (
             <div className="rounded-xl border border-line bg-white p-10 text-center">
+
                 <h3 className="font-semibold text-ink">
                     No issues found
                 </h3>
@@ -15,6 +16,7 @@ function IssueTable({ issues, onEdit, onDelete }) {
                 <p className="mt-2 text-sm text-muted">
                     Try changing the search or filters.
                 </p>
+
             </div>
         );
     }
@@ -48,13 +50,19 @@ function IssueTable({ issues, onEdit, onDelete }) {
                             >
 
                                 <td className="px-5 py-4">
-                                    <p className="font-medium text-ink">
+
+                                    <button
+                                        type="button"
+                                        onClick={() => onView(issue)}
+                                        className="text-left font-medium text-ink hover:text-primary hover:underline"
+                                    >
                                         {issue.title}
-                                    </p>
+                                    </button>
 
                                     <p className="mt-1 max-w-xs truncate text-xs text-muted">
                                         {issue.description}
                                     </p>
+
                                 </td>
 
                                 <td className="px-5 py-4">
@@ -80,6 +88,17 @@ function IssueTable({ issues, onEdit, onDelete }) {
                                 <td className="px-5 py-4">
 
                                     <div className="flex items-center gap-2">
+
+                                        {/* View details button */}
+                                        <button
+                                            type="button"
+                                            onClick={() => onView(issue)}
+                                            title="View issue details"
+                                            aria-label={`View ${issue.title}`}
+                                            className="rounded-lg bg-slate-100 p-2 text-slate-600 transition-colors hover:bg-slate-200"
+                                        >
+                                            <Eye size={16} />
+                                        </button>
 
                                         {/* Edit button */}
                                         <button

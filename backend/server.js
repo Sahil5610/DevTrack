@@ -1,10 +1,15 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+
 import connectDB from "./config/db.js";
+import initializeFirebaseAdmin from "./config/firebaseAdmin.js";
+
 import issueRoutes from "./routes/issueRoutes.js";
 import statsRoutes from "./routes/statsRoutes.js";
 
+import { authenticateUser } from "./middleware/authMiddleware.js";
+import userRoutes from "./routes/userRoutes.js";
 // Load environment variables
 dotenv.config();
 
@@ -15,24 +20,24 @@ const port = process.env.PORT || 5000;
 // Middleware
 app.use(cors());
 app.use(express.json());
-
-// Root endpoint
+app.use("/api/users", authenticateUser, userRoutes);
+// Public root endpoint
 app.get("/", (req, res) => {
     res.json({
         message: "Welcome to the DevTrack API!"
     });
 });
 
-// Health check endpoint
+// Public health check
 app.get("/api/health", (req, res) => {
     res.json({
         status: "ok"
     });
 });
 
-// Issue routes
-app.use("/api/issues", issueRoutes);
-app.use("/api/stats", statsRoutes);
+// Protected API routes
+app.use("/api/issues", authenticateUser, issueRoutes);
+app.use("/api/stats", authenticateUser, statsRoutes);
 
 // Handle undefined routes
 app.use((req, res) => {
@@ -42,15 +47,27 @@ app.use((req, res) => {
     });
 });
 
-// Connect database and start server
+// Initialize services and start server
 const startServer = async () => {
-    await connectDB();
+    try {
+        initializeFirebaseAdmin();
 
-    app.listen(port, () => {
-        console.log(
-            `DevTrack API listening on port ${port}`
+        await connectDB();
+
+        app.listen(port, () => {
+            console.log(
+                `DevTrack API listening on port ${port}`
+            );
+        });
+
+    } catch (error) {
+        console.error(
+            "Server startup failed:",
+            error.message
         );
-    });
+
+        process.exit(1);
+    }
 };
 
 startServer();

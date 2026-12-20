@@ -1,5 +1,6 @@
-import { useState } from "react";
 import { X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { getUsers } from "../services/userService";
 
 const initialForm = {
     title: "",
@@ -8,9 +9,10 @@ const initialForm = {
     category: "Bug",
     priority: "Medium",
     status: "Open",
-    assignedTo: "",
     dueDate: ""
 };
+
+const LEGACY_ASSIGNEE = "__legacy_assignee__";
 
 function IssueForm({
     onClose,
@@ -29,13 +31,75 @@ function IssueForm({
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
+    // Registered users
+    const [users, setUsers] = useState([]);
+    const [usersLoading, setUsersLoading] = useState(true);
+    const [usersError, setUsersError] = useState("");
+
     const isEditing = Boolean(initialData);
+
+    const hasLegacyAssignee = Boolean(
+        initialData?.assignedTo &&
+        initialData.assignedTo !== "Unassigned" &&
+        !initialData.assignedToUid
+    );
+
+    // Selected Firebase user
+    const [assignedUid, setAssignedUid] = useState(
+        initialData?.assignedToUid ||
+        (hasLegacyAssignee ? LEGACY_ASSIGNEE : "")
+    );
+
+    const [assignmentChanged, setAssignmentChanged] =
+        useState(false);
 
     const inputClass =
         "w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-blue-100";
 
+    // Fetch registered users
+    useEffect(() => {
+
+        let active = true;
+
+        const fetchUsers = async () => {
+
+            try {
+
+                const data = await getUsers();
+
+                if (active) {
+                    setUsers(data);
+                }
+
+            } catch (err) {
+
+                if (active) {
+                    setUsersError(
+                        err.response?.data?.message ||
+                        "Unable to load registered users"
+                    );
+                }
+
+            } finally {
+
+                if (active) {
+                    setUsersLoading(false);
+                }
+
+            }
+        };
+
+        fetchUsers();
+
+        return () => {
+            active = false;
+        };
+
+    }, []);
+
     // Handle input changes
     const handleChange = (e) => {
+
         const { name, value } = e.target;
 
         setFormData((previous) => ({
@@ -44,10 +108,22 @@ function IssueForm({
         }));
     };
 
+    // Handle assignee selection
+    const handleAssigneeChange = (e) => {
+
+        const value = e.target.value;
+
+        setAssignedUid(value);
+
+        setAssignmentChanged(
+            value !== LEGACY_ASSIGNEE
+        );
+    };
+
     // Handle form submission
     const handleSubmit = async (e) => {
-        e.preventDefault();
 
+        e.preventDefault();
         setError("");
 
         if (
@@ -58,6 +134,7 @@ function IssueForm({
             setError(
                 "Title, description and project are required."
             );
+
             return;
         }
 
@@ -68,12 +145,20 @@ function IssueForm({
             category: formData.category,
             priority: formData.priority,
             status: formData.status,
-            assignedTo:
-                formData.assignedTo?.trim() || "Unassigned",
             dueDate: formData.dueDate || null
         };
 
+        // Only send assignment information when needed
+        if (!isEditing || assignmentChanged) {
+
+            if (assignedUid !== LEGACY_ASSIGNEE) {
+                payload.assignedToUid = assignedUid || null;
+            }
+
+        }
+
         try {
+
             setLoading(true);
 
             await onSubmit(payload);
@@ -81,13 +166,16 @@ function IssueForm({
             onClose();
 
         } catch (err) {
+
             setError(
                 err.response?.data?.message ||
                 "Unable to save issue"
             );
 
         } finally {
+
             setLoading(false);
+
         }
     };
 
@@ -109,7 +197,9 @@ function IssueForm({
                         id="issue-form-title"
                         className="text-xl font-semibold text-ink"
                     >
-                        {isEditing ? "Edit Issue" : "Create New Issue"}
+                        {isEditing
+                            ? "Edit Issue"
+                            : "Create New Issue"}
                     </h2>
 
                     <button
@@ -129,17 +219,21 @@ function IssueForm({
                     className="space-y-4 p-5"
                 >
 
+                    {/* Error message */}
                     {error && (
+
                         <div
                             role="alert"
                             className="rounded-lg bg-red-50 p-3 text-sm text-red-700"
                         >
                             {error}
                         </div>
+
                     )}
 
                     {/* Title */}
                     <label className="block">
+
                         <span className="mb-1 block text-sm font-medium">
                             Title *
                         </span>
@@ -153,10 +247,12 @@ function IssueForm({
                             placeholder="Enter issue title"
                             className={inputClass}
                         />
+
                     </label>
 
                     {/* Description */}
                     <label className="block">
+
                         <span className="mb-1 block text-sm font-medium">
                             Description *
                         </span>
@@ -171,10 +267,12 @@ function IssueForm({
                             placeholder="Describe the issue"
                             className={inputClass}
                         />
+
                     </label>
 
                     {/* Project */}
                     <label className="block">
+
                         <span className="mb-1 block text-sm font-medium">
                             Project *
                         </span>
@@ -187,12 +285,14 @@ function IssueForm({
                             placeholder="Project name"
                             className={inputClass}
                         />
+
                     </label>
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
                         {/* Category */}
                         <label className="block">
+
                             <span className="mb-1 block text-sm font-medium">
                                 Category
                             </span>
@@ -208,10 +308,12 @@ function IssueForm({
                                 <option>Improvement</option>
                                 <option>Task</option>
                             </select>
+
                         </label>
 
                         {/* Priority */}
                         <label className="block">
+
                             <span className="mb-1 block text-sm font-medium">
                                 Priority
                             </span>
@@ -227,10 +329,12 @@ function IssueForm({
                                 <option>High</option>
                                 <option>Critical</option>
                             </select>
+
                         </label>
 
                         {/* Status */}
                         <label className="block">
+
                             <span className="mb-1 block text-sm font-medium">
                                 Status
                             </span>
@@ -245,27 +349,87 @@ function IssueForm({
                                 <option>In Progress</option>
                                 <option>Resolved</option>
                             </select>
+
                         </label>
 
-                        {/* Assigned to */}
+                        {/* Registered user dropdown */}
                         <label className="block">
+
                             <span className="mb-1 block text-sm font-medium">
                                 Assigned To
                             </span>
 
-                            <input
-                                name="assignedTo"
-                                value={formData.assignedTo}
-                                onChange={handleChange}
-                                placeholder="Developer name"
-                                className={inputClass}
-                            />
+                            <select
+                                name="assignedToUid"
+                                value={assignedUid}
+                                onChange={handleAssigneeChange}
+                                disabled={
+                                    usersLoading ||
+                                    Boolean(usersError) ||
+                                    loading
+                                }
+                                className={`${inputClass} disabled:opacity-50`}
+                            >
+
+                                <option value="">
+                                    {usersLoading
+                                        ? "Loading developers..."
+                                        : "Unassigned"}
+                                </option>
+
+                                {/* Preserve previous manual assignment */}
+                                {hasLegacyAssignee && (
+
+                                    <option value={LEGACY_ASSIGNEE}>
+                                        {initialData.assignedTo} (Previous)
+                                    </option>
+
+                                )}
+
+                                {/* Preserve unavailable existing user */}
+                                {assignedUid &&
+                                    assignedUid !== LEGACY_ASSIGNEE &&
+                                    !users.some(
+                                        (user) =>
+                                            user.uid === assignedUid
+                                    ) && (
+
+                                        <option value={assignedUid}>
+                                            {initialData?.assignedTo ||
+                                                "Existing assignee"}
+                                        </option>
+
+                                    )}
+
+                                {/* Registered Firebase users */}
+                                {users.map((user) => (
+
+                                    <option
+                                        key={user.uid}
+                                        value={user.uid}
+                                    >
+                                        {user.name}
+                                    </option>
+
+                                ))}
+
+                            </select>
+
+                            {usersError && (
+
+                                <p className="mt-1 text-xs text-red-600">
+                                    {usersError}
+                                </p>
+
+                            )}
+
                         </label>
 
                     </div>
 
                     {/* Due date */}
                     <label className="block">
+
                         <span className="mb-1 block text-sm font-medium">
                             Due Date
                         </span>
@@ -277,6 +441,7 @@ function IssueForm({
                             onChange={handleChange}
                             className={inputClass}
                         />
+
                     </label>
 
                     {/* Actions */}

@@ -15,3 +15,12 @@ build/
 # System files
 .DS_Store
 Thumbs.db
+
+# Firebase private credentials
+firebase-service-account.json
+*firebase-adminsdk*.json
+
+# Environment variables
+.env
+.env.*
+!.env.example

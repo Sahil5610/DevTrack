@@ -12,6 +12,7 @@ import IssueFilters from "../components/IssueFilters";
 import IssueTable from "../components/IssueTable";
 import IssueForm from "../components/IssueForm";
 import ConfirmDialog from "../components/ConfirmDialog";
+import IssueDetails from "../components/IssueDetails";
 
 const initialFilters = {
     search: "",
@@ -41,6 +42,10 @@ function Issues() {
     // Success notification
     const [message, setMessage] = useState("");
 
+    // Issue details state
+    const [selectedIssue, setSelectedIssue] = useState(null);
+
+    // Refresh issues
     const refreshIssues = () => {
         setRetryCount((previous) => previous + 1);
     };
@@ -53,6 +58,7 @@ function Issues() {
         }));
     };
 
+    // Clear filters
     const clearFilters = () => {
         setFilters(initialFilters);
     };
@@ -71,22 +77,40 @@ function Issues() {
         setShowForm(true);
     };
 
-    // Close the form
+    // Close form
     const closeForm = () => {
         setShowForm(false);
         setEditingIssue(null);
+    };
+
+    // Open issue details
+    const handleView = (issue) => {
+        setSelectedIssue(issue);
+    };
+
+    // Close issue details
+    const closeIssueDetails = () => {
+        setSelectedIssue(null);
     };
 
     // Create or update issue
     const handleSaveIssue = async (issueData) => {
 
         if (editingIssue) {
-            await updateIssue(editingIssue._id, issueData);
+
+            await updateIssue(
+                editingIssue._id,
+                issueData
+            );
+
             setMessage("Issue updated successfully");
 
         } else {
+
             await createIssue(issueData);
+
             setMessage("Issue created successfully");
+
         }
 
         refreshIssues();
@@ -105,6 +129,7 @@ function Issues() {
         if (!deletingIssue) return;
 
         try {
+
             setDeleteLoading(true);
             setDeleteError("");
 
@@ -123,11 +148,13 @@ function Issues() {
             );
 
         } finally {
+
             setDeleteLoading(false);
+
         }
     };
 
-    // Fetch issues
+    // Fetch issues when filters or retryCount change
     useEffect(() => {
 
         let active = true;
@@ -138,6 +165,7 @@ function Issues() {
             setError("");
 
             try {
+
                 const activeFilters = Object.fromEntries(
                     Object.entries(filters).filter(
                         ([, value]) => value !== ""
@@ -164,6 +192,7 @@ function Issues() {
                 if (active) {
                     setLoading(false);
                 }
+
             }
 
         }, 300);
@@ -196,6 +225,7 @@ function Issues() {
             <div className="flex flex-wrap items-center justify-between gap-4">
 
                 <div>
+
                     <h1 className="text-2xl font-bold text-ink">
                         Issues
                     </h1>
@@ -203,6 +233,7 @@ function Issues() {
                     <p className="mt-1 text-sm text-muted">
                         Manage and track all development issues.
                     </p>
+
                 </div>
 
                 <button
@@ -210,23 +241,28 @@ function Issues() {
                     onClick={openCreateForm}
                     className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-hover"
                 >
+
                     <Plus size={18} />
+
                     New Issue
+
                 </button>
 
             </div>
 
             {/* Success notification */}
             {message && (
+
                 <div
                     role="status"
                     className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700"
                 >
                     {message}
                 </div>
+
             )}
 
-            {/* Filters */}
+            {/* Search and filters */}
             <IssueFilters
                 filters={filters}
                 onChange={handleFilterChange}
@@ -264,6 +300,7 @@ function Issues() {
                     issues={issues}
                     onEdit={handleEdit}
                     onDelete={handleDelete}
+                    onView={handleView}
                 />
 
             )}
@@ -289,6 +326,17 @@ function Issues() {
                     onCancel={() => setDeletingIssue(null)}
                     loading={deleteLoading}
                     error={deleteError}
+                />
+
+            )}
+
+            {/* Issue details and comments panel */}
+            {selectedIssue && (
+
+                <IssueDetails
+                    key={selectedIssue._id}
+                    issue={selectedIssue}
+                    onClose={closeIssueDetails}
                 />
 
             )}

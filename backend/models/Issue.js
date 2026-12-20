@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-
+import commentSchema from "./Comment.js";
 const issueSchema = new mongoose.Schema(
   {
     title: {
@@ -38,10 +38,20 @@ const issueSchema = new mongoose.Schema(
       type: String,
       default: "Unassigned",
     },
+    assignedToUid: {
+    type: String,
+    trim: true,
+    default: null
+},
     dueDate: {
       type: Date,
       default: null,
     },
+    comments: {
+    type: [commentSchema],
+    default: [],
+    select: false
+  }
   },
   { timestamps: true }
 );
