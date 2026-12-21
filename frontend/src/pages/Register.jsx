@@ -4,6 +4,18 @@ import { Layers } from "lucide-react";
 
 import useAuth from "../hooks/useAuth";
 
+const developerTypes = [
+    "Frontend Developer",
+    "Backend Developer",
+    "Full Stack Developer",
+    "Mobile App Developer",
+    "AI/ML Engineer",
+    "DevOps Engineer",
+    "QA Engineer",
+    "Project Manager",
+    "Other"
+];
+
 function Register() {
 
     const navigate = useNavigate();
@@ -11,6 +23,7 @@ function Register() {
 
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
+    const [developerType, setDeveloperType] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
 
@@ -24,6 +37,11 @@ function Register() {
 
         if (!name.trim()) {
             setError("Please enter your full name.");
+            return;
+        }
+
+        if (!developerTypes.includes(developerType)) {
+            setError("Please select your developer type.");
             return;
         }
 
@@ -44,7 +62,8 @@ function Register() {
             await register(
                 name.trim(),
                 email.trim(),
-                password
+                password,
+                developerType
             );
 
             navigate("/", { replace: true });
@@ -54,16 +73,21 @@ function Register() {
             console.error("Registration error:", err.code);
 
             if (err.code === "auth/email-already-in-use") {
+
                 setError("An account with this email already exists.");
 
             } else if (err.code === "auth/invalid-email") {
+
                 setError("Please enter a valid email address.");
 
             } else if (err.code === "auth/weak-password") {
+
                 setError("Please choose a stronger password.");
 
             } else {
+
                 setError("Unable to create account. Please try again.");
+
             }
 
         } finally {
@@ -141,6 +165,7 @@ function Register() {
                             className={inputClass}
                             maxLength={100}
                             autoComplete="name"
+                            disabled={loading}
                             required
                         />
 
@@ -164,8 +189,46 @@ function Register() {
                             onChange={(e) => setEmail(e.target.value)}
                             className={inputClass}
                             autoComplete="email"
+                            disabled={loading}
                             required
                         />
+
+                    </div>
+
+                    {/* Developer type */}
+                    <div>
+
+                        <label
+                            htmlFor="developerType"
+                            className="mb-2 block text-sm font-medium text-ink"
+                        >
+                            Developer type
+                        </label>
+
+                        <select
+                            id="developerType"
+                            value={developerType}
+                            onChange={(e) =>
+                                setDeveloperType(e.target.value)
+                            }
+                            className={inputClass}
+                            disabled={loading}
+                            required
+                        >
+
+                            <option value="">
+                                Select your developer type
+                            </option>
+
+                            {developerTypes.map((type) => (
+
+                                <option key={type} value={type}>
+                                    {type}
+                                </option>
+
+                            ))}
+
+                        </select>
 
                     </div>
 
@@ -188,6 +251,7 @@ function Register() {
                             className={inputClass}
                             minLength={6}
                             autoComplete="new-password"
+                            disabled={loading}
                             required
                         />
 
@@ -213,6 +277,7 @@ function Register() {
                             }
                             className={inputClass}
                             autoComplete="new-password"
+                            disabled={loading}
                             required
                         />
 

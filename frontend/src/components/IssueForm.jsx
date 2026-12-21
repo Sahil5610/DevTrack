@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getUsers } from "../services/userService";
 
 const initialForm = {
@@ -19,6 +19,13 @@ function IssueForm({
     onSubmit,
     initialData = null
 }) {
+
+    const dialogRef = useRef(null);
+    useEffect(() => {
+        const dialog = dialogRef.current;
+        dialog.showModal();
+        return () => dialog.close();
+    }, []);
 
     const [formData, setFormData] = useState(() => ({
         ...initialForm,
@@ -181,12 +188,17 @@ function IssueForm({
 
     return (
 
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
+        <dialog
+            ref={dialogRef}
+            aria-labelledby="issue-form-title"
+            onCancel={(event) => {
+                event.preventDefault();
+                if (!loading) onClose();
+            }}
+            className="m-auto w-full max-w-[calc(36rem+2rem)] bg-transparent p-4 text-inherit backdrop:bg-slate-950/40"
+        >
 
             <div
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="issue-form-title"
                 className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-xl"
             >
 
@@ -474,7 +486,7 @@ function IssueForm({
 
             </div>
 
-        </div>
+        </dialog>
     );
 }
 

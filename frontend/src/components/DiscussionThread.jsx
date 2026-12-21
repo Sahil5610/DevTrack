@@ -153,7 +153,7 @@ function DiscussionThread({ issue }) {
         <div className="flex min-h-[600px] min-w-0 flex-col rounded-xl border border-line bg-white">
 
             {/* Discussion header */}
-            <div className="border-b border-line p-5">
+            <div className="border-b border-line p-5 [overflow-wrap:anywhere]">
 
                 <div className="flex items-start justify-between gap-3">
 
@@ -212,7 +212,7 @@ function DiscussionThread({ issue }) {
                     </h3>
 
                     <span className="rounded-full bg-blue-100 px-2.5 py-1 text-xs text-primary">
-                        {comments.length}
+                        {loading || error ? "—" : comments.length}
                     </span>
 
                 </div>
@@ -246,6 +246,7 @@ function DiscussionThread({ issue }) {
                         comments={comments}
                         onDelete={handleDeleteComment}
                         deletingId={deletingId}
+                        submitting={submitting}
                     />
 
                 )}
@@ -270,9 +271,8 @@ function DiscussionThread({ issue }) {
 
                     <CommentForm
                         onSubmit={handleAddComment}
-                        submitting={
-                            submitting || Boolean(deletingId)
-                        }
+                        submitting={submitting}
+                        deleting={Boolean(deletingId)}
                     />
 
                 </div>

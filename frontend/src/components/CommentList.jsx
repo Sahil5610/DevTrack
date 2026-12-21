@@ -4,7 +4,8 @@ import useAuth from "../hooks/useAuth";
 function CommentList({
     comments,
     onDelete,
-    deletingId
+    deletingId,
+    submitting
 }) {
 
     const { user } = useAuth();
@@ -62,7 +63,7 @@ function CommentList({
 
                             <div className="flex items-center justify-between gap-2">
 
-                                <div>
+                                <div className="min-w-0 [overflow-wrap:anywhere]">
 
                                     <p className="text-sm font-semibold text-ink">
                                         {comment.authorName}
@@ -89,7 +90,7 @@ function CommentList({
                                         onClick={() =>
                                             onDelete(comment._id)
                                         }
-                                        disabled={Boolean(deletingId)}
+                                        disabled={submitting || Boolean(deletingId)}
                                         aria-label="Delete comment"
                                         title="Delete comment"
                                         className="rounded-lg p-2 text-muted hover:bg-red-50 hover:text-red-600 disabled:opacity-50"

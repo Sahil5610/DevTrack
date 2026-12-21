@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { getAuth } from "firebase-admin/auth";
+import { resolveAssignee } from "../utils/resolveAssignee.js";
 import Issue from "../models/Issue.js";
 
 // Fields users are allowed to modify directly
@@ -12,14 +12,6 @@ const editableFields = [
     "status",
     "dueDate"
 ];
-
-// Custom error for invalid user assignment
-class AssignmentError extends Error {
-    constructor(message) {
-        super(message);
-        this.name = "AssignmentError";
-    }
-}
 
 // Reusable error response
 function sendError(res, status, message) {
@@ -37,68 +29,12 @@ function handleIssueError(res, error) {
         error.name === "CastError" ||
         error.name === "AssignmentError"
     ) {
-        return sendError(res, 400, error.message);
+        return sendError(res, 400, error.name === "AssignmentError" ? error.message : "Invalid issue fields");
     }
 
     console.error(error);
 
     return sendError(res, 500, "Internal server error");
-}
-
-// Resolve a registered Firebase user
-async function resolveAssignee(uid) {
-
-    // Unassign issue
-    if (uid === null || uid === "") {
-
-        return {
-            assignedToUid: null,
-            assignedTo: "Unassigned"
-        };
-
-    }
-
-    // Validate Firebase UID
-    if (
-        typeof uid !== "string" ||
-        !uid.trim() ||
-        uid.length > 128
-    ) {
-        throw new AssignmentError("Invalid developer UID");
-    }
-
-    try {
-
-        const user = await getAuth().getUser(uid);
-
-        if (user.disabled) {
-            throw new AssignmentError(
-                "Selected developer account is disabled"
-            );
-        }
-
-        return {
-            assignedToUid: user.uid,
-
-            assignedTo: (
-                user.displayName?.trim() ||
-                `Developer (${user.uid.slice(-6)})`
-            ).slice(0, 100)
-        };
-
-    } catch (error) {
-
-        if (
-            error.code === "auth/user-not-found" ||
-            error.code === "auth/invalid-uid"
-        ) {
-            throw new AssignmentError(
-                "Selected developer does not exist"
-            );
-        }
-
-        throw error;
-    }
 }
 
 // POST /api/issues

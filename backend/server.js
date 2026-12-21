@@ -18,7 +18,8 @@ const app = express();
 const port = process.env.PORT || 5000;
 
 // Middleware
-app.use(cors());
+const origins = process.env.CORS_ORIGINS?.split(",").map(origin => origin.trim()).filter(Boolean);
+app.use(cors({ origin: origins?.length ? origins : "*" }));
 app.use(express.json());
 app.use("/api/users", authenticateUser, userRoutes);
 // Public root endpoint
@@ -44,6 +45,16 @@ app.use((req, res) => {
     res.status(404).json({
         success: false,
         message: "Route not found"
+    });
+});
+
+app.use((error, req, res, next) => {
+    if (res.headersSent) return next(error);
+    const status = Number.isInteger(error.status) && error.status >= 400 && error.status < 500
+        ? error.status : 500;
+    res.status(status).json({
+        success: false,
+        message: status === 500 ? "Internal server error" : "Invalid request"
     });
 });
 

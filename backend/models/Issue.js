@@ -21,16 +21,19 @@ const issueSchema = new mongoose.Schema(
     },
     category: {
       type: String,
+      required: true,
       enum: ["Bug", "Feature", "Improvement", "Task"],
       default: "Bug",
     },
     priority: {
       type: String,
+      required: true,
       enum: ["Low", "Medium", "High", "Critical"],
       default: "Medium",
     },
     status: {
       type: String,
+      required: true,
       enum: ["Open", "In Progress", "Resolved"],
       default: "Open",
     },

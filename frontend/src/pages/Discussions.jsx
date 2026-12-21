@@ -80,7 +80,7 @@ function Discussions() {
 
     // Select requested issue or first issue
     const selectedIssue =
-        issues.find((issue) => issue._id === selectedId) ||
+        filteredIssues.find((issue) => issue._id === selectedId) ||
         filteredIssues[0] ||
         null;
 
@@ -202,7 +202,7 @@ function Discussions() {
 
                                     <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
 
-                                        <p className="text-xs text-muted">
+                                        <p className="min-w-0 [overflow-wrap:anywhere] text-xs text-muted">
                                             {issue.project}
                                         </p>
 

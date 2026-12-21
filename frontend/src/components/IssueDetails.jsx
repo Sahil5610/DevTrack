@@ -177,7 +177,7 @@ function IssueDetails({ issue, onClose }) {
 
             </div>
 
-            <div className="space-y-6 p-6">
+            <div className="space-y-6 p-6 [overflow-wrap:anywhere]">
 
                 {/* Issue title and badges */}
                 <div>
@@ -258,7 +258,7 @@ function IssueDetails({ issue, onClose }) {
                         <p className="mt-1 text-sm font-medium">
                             {issue.dueDate
                                 ? new Date(issue.dueDate)
-                                    .toLocaleDateString()
+                                    .toLocaleDateString(undefined, { timeZone: "UTC" })
                                 : "Not set"}
                         </p>
                     </div>
@@ -277,7 +277,7 @@ function IssueDetails({ issue, onClose }) {
                         </h3>
 
                         <span className="rounded-full bg-blue-100 px-2.5 py-1 text-xs font-medium text-primary">
-                            {comments.length}
+                            {loading || error ? "—" : comments.length}
                         </span>
 
                     </div>
@@ -313,6 +313,7 @@ function IssueDetails({ issue, onClose }) {
                                 comments={comments}
                                 onDelete={handleDeleteComment}
                                 deletingId={deletingId}
+                                submitting={submitting}
                             />
 
                             {actionError && (
@@ -326,9 +327,8 @@ function IssueDetails({ issue, onClose }) {
 
                             <CommentForm
                                 onSubmit={handleAddComment}
-                                submitting={
-                                    submitting || Boolean(deletingId)
-                                }
+                                submitting={submitting}
+                                deleting={Boolean(deletingId)}
                             />
 
                         </>
