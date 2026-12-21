@@ -613,6 +613,3 @@ Dr. D. Y. Patil Institute of Technology, Pimpri
 GitHub: [Sahil5610](https://github.com/Sahil5610)
 
 ---
-
-Developed as part of the Frigga Cloud
-Software Developer Intern technical assessment.
